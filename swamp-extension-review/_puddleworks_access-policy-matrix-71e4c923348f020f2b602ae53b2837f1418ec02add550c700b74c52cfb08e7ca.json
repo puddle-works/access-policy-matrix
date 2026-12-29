@@ -1,0 +1,82 @@
+{
+  "extension": "@puddleworks/access-policy-matrix",
+  "version": "2026.12.29.1",
+  "reviewedAt": "2026-12-29T17:17:58Z",
+  "dimensions": [
+    {
+      "id": "credentials-secrets",
+      "verdict": "pass",
+      "note": "adminToken is marked sensitive and read from a vault; it is written only to a 0600 file in a 0700 temporary folder, removed in a finally. Real workflow runs this round: the token's secret was in no file of the scratch repo, serve folder or saved run output as plain text. A matrix with a character of the secret written as a YAML escape was refused through the workflow."
+    },
+    {
+      "id": "logging-quality",
+      "verdict": "pass",
+      "note": "carried from round 1: One info line with counts and verdict, one warn line per mismatch and per error, with structured placeholders, all scrubbed. Nothing is logged on entry, as the approved plan has it. The mismatch line's text leaves out the method; the stored mismatch has it."
+    },
+    {
+      "id": "error-handling",
+      "verdict": "pass",
+      "note": "Round 3's issue is fixed: stat and readTextFile errors become a fixed message. Through the workflow a mode-000 matrix file failed with \"matrixFile can't be read.\"; the repo path was not in the output and the file's full path was in no file of the scratch repo. A file in an unreadable folder also gets a fixed message. Deno's makeTempDir error, tried with a missing and an unwritable TMPDIR, names no path. Refusals throw before any write."
+    },
+    {
+      "id": "testing-completeness",
+      "verdict": "pass",
+      "note": "make test: 56 passed, 0 failed, the real-serve test included. Removing the new catch, or the 500-character limit, makes the new tests fail. Optional: the run-level YAML-escape test escapes a character of the token's name, so the raw search already refuses it, and it still passes when run gives parseMatrix no token; escape a character of the secret instead. The parseMatrix test does cover the search after reading."
+    },
+    {
+      "id": "idempotency-resilience",
+      "verdict": "pass",
+      "note": "carried from round 1: run changes nothing on the serve and writes one new version of result per run; a failed run writes no result. Errors that would repeat stop the run. A listener that accepted and never answered was stopped at 10.0 s and the next cell stored as not-checked."
+    },
+    {
+      "id": "api-contracts",
+      "verdict": "pass",
+      "note": "carried from round 1: The only outside call is swamp access check. Its effect and exit code are both checked before a decision is taken; unknown output becomes an error. Real runs worked with ws://127.0.0.1/ (the test) and http://localhost/ (by hand)."
+    },
+    {
+      "id": "resource-management",
+      "verdict": "pass",
+      "note": "The temporary folder is removed in a finally, the check's timer is cleared and its child is stopped on time-out. The changed code opens no handle that stays open. No temporary folder was left after this round's real runs, successful and refused."
+    },
+    {
+      "id": "published-surface-hygiene",
+      "verdict": "pass",
+      "note": "Searched the tracked files for home paths, emails and account names: only made-up example.com addresses in tests and the container user's home in optional/launcher, which is not published. README now says docs/adr/ is in the repository and not in the package, which matches additionalFiles. README's example matrix ran as written."
+    },
+    {
+      "id": "schema-strictness",
+      "verdict": "pass",
+      "note": "No passthrough. The matrix file uses strictObject; resources and methods over 500 characters are refused as too long before the pattern checks (491+9 accepted, one more refused). The result schema matches every field written, with no placeholders. Over 1000 cells or expectations is refused, not truncated."
+    },
+    {
+      "id": "lifetime-gc",
+      "verdict": "pass",
+      "note": "carried from round 1: result has lifetime infinite and garbageCollection 20."
+    },
+    {
+      "id": "crud-completeness",
+      "verdict": "na",
+      "note": "carried from round 1: A read-only check with one run method; it manages no resource."
+    },
+    {
+      "id": "preflight-checks",
+      "verdict": "na",
+      "note": "carried from round 1: No method changes anything outside its own result. The serve address, token and matrix are checked before swamp starts."
+    },
+    {
+      "id": "instance-names",
+      "verdict": "pass",
+      "note": "carried from round 1: One spec, one instance, result, written by one method."
+    },
+    {
+      "id": "data-access",
+      "verdict": "na",
+      "note": "carried from round 1: run reads back no stored data."
+    },
+    {
+      "id": "version-upgrades",
+      "verdict": "na",
+      "note": "carried from round 1: First version, 2026.12.29.1; nothing to upgrade from."
+    }
+  ]
+}

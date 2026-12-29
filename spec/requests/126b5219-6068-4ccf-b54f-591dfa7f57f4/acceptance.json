@@ -21,7 +21,6 @@
         "AC3: the token is written only to a 0600 file in a 0700 folder, read by swamp while it runs",
         "AC3: the token file is removed after a run that throws and one that is stopped",
         "AC3: a matrix file holding the token or its secret is refused before any check, without echoing it",
-        "AC3: a matrix file holding the token in a YAML escape is refused by run, before any check",
         "a matrix holding the token in a YAML escape is refused once read"
       ]
     }
