@@ -1,0 +1,96 @@
+{
+  "format": "puddleworks.dev/outcome-spec/v1",
+  "request": {
+    "id": "126b5219-6068-4ccf-b54f-591dfa7f57f4",
+    "title": "Check swamp access across subjects and resources",
+    "initialDescription": "(on the request's page)",
+    "currentProcess": "(on the request's page)",
+    "url": "http://127.0.0.1:3002/requests/126b5219-6068-4ccf-b54f-591dfa7f57f4"
+  },
+  "specification": {
+    "version": 1,
+    "kind": "app",
+    "problemStatement": "Agents check who can do what on a swamp serve by hand: they mint tokens for test logins, create grants and run access checks one at a time, then compare the answers by eye.",
+    "desiredOutcome": "A swamp behavior, @puddleworks/access-policy-matrix, that for a throwaway swamp serve and a matrix of test logins, actions and resources runs swamp's access checks for every cell, compares each decision with an expected allow or deny where one is given, and stores the full matrix with any mismatches.",
+    "scope": {
+      "in": [
+        "A matrix of test logins, actions and resources, with optional expected allow or deny per cell",
+        "Running swamp's own access checks for every cell",
+        "Each cell's decision, and each mismatch against its expectation",
+        "A dated result in swamp data"
+      ],
+      "out": [
+        "Changing grants or policies on a serve that is not a throwaway test serve",
+        "Real users' credentials; logins are test logins only",
+        "Judging whether a policy is right"
+      ]
+    },
+    "constraints": [
+      "Runs only against a throwaway test serve it is pointed at; tokens it creates are for test logins, last at most one day and are never printed or stored",
+      "Records, findings and output hold no email addresses, home-folder paths, host names, account names or secret values",
+      "Answered without calling any model",
+      "The package's README explains in plain language what it is for and how to use it, and significant decisions are recorded as ADRs in docs/adr/NNNN-title.md with Status, Context, Decision and Consequences"
+    ],
+    "assumptions": [
+      "Owner choice: The owner agreed this batch in the Capture lane at 14:17Z on 29 Dec (\"Agree batch A\"); the lane wrote this spec from the draft's own text"
+    ],
+    "acceptanceCriteria": [
+      {
+        "id": "AC1",
+        "text": "With a fixture serve and a 2x2x2 matrix, every cell's decision is stored and matches what swamp's access check returns for it"
+      },
+      {
+        "id": "AC2",
+        "text": "A cell whose decision differs from its expectation is reported as a mismatch with its login, action and resource"
+      },
+      {
+        "id": "AC3",
+        "text": "No token value appears in the output or stored result"
+      }
+    ],
+    "recipe": {
+      "examples": [],
+      "pieces": [],
+      "whenEmpty": "",
+      "candidateExtensions": []
+    },
+    "effects": {
+      "kind": "write",
+      "changes": [
+        "Creates test tokens and grants on the throwaway test serve only"
+      ]
+    },
+    "risk": "low",
+    "complexity": "small",
+    "security": [
+      "Test tokens never shown or stored",
+      "Never pointed at a live serve"
+    ],
+    "approvers": [
+      "Nobody else for the spec. Building needs the portfolio manager's admission, and any publish goes through the portfolio manager under the owner's rules."
+    ],
+    "environment": "An orb or the owner's Mac with swamp and a throwaway test serve",
+    "operationalExpectations": [
+      "Run on demand; nothing is scheduled",
+      "The owner looks after it"
+    ],
+    "changeSummary": "Spec from draft text, owner 14:17Z batch A"
+  },
+  "agreement": {
+    "agreedBy": {
+      "name": "Owner",
+      "email": ""
+    },
+    "agreedAt": "2026-12-29T14:22:02.200Z",
+    "specHash": "447368842fa16db8d9c02e5770ba3579645a85194342b3a5acf06fb53e01b6fe"
+  },
+  "participants": [
+    {
+      "role": "outcome_owner",
+      "name": "Owner",
+      "email": ""
+    }
+  ],
+  "openQuestions": [],
+  "exportedAt": "2026-12-29T16:00:53.063Z"
+}

@@ -1,0 +1,15 @@
+manifestVersion: 1
+name: "@puddleworks/access-policy-matrix"
+version: "2026.12.29.1"
+description: "For a throwaway swamp serve on this computer and a matrix of test logins, actions and resources, run swamp's own access check for every cell with the serve's admin token, compare each decision with an expected allow or deny where one is given, and store one dated result with the full matrix and every mismatch; it creates, changes and revokes no grant or token, and never shows or stores a token."
+repository: "https://github.com/puddle-works/access-policy-matrix"
+license: MIT
+visibility: public
+additionalFiles:
+  - README.md
+  - LICENSE
+  - access-policy-matrix.app-definition.json
+models:
+  - access_policy_matrix.ts
+workflows:
+  - workflow-access-policy-matrix.yaml

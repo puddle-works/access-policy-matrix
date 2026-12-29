@@ -77,3 +77,68 @@ It holds one puddle: one extension with one bounded purpose.
 
 [adr]: https://github.com/puddle-works/puddleworks-apps/blob/main/docs/adr/ADR-004-one-repo-per-puddle.md
 [ui]: https://github.com/puddle-works/puddleworks-capture/blob/main/docs/adr/ADR-006-preact-on-the-server.md
+
+<!-- BEGIN puddleworks-factory app section -->
+# access-policy-matrix
+
+Check swamp access across subjects and resources. Built by puddleworks-factory from the app spec `access-policy-matrix`;
+the specification below was agreed before it was handed over.
+
+Spec: [where it was agreed](http://127.0.0.1:3002/requests/126b5219-6068-4ccf-b54f-591dfa7f57f4), version 1, hash `447368842fa16db8d9c02e5770ba3579645a85194342b3a5acf06fb53e01b6fe`.
+
+## Bounded purpose
+
+For a throwaway swamp serve on this computer and a matrix of test logins, actions and resources, run swamp's own access check for every cell with the serve's admin token, compare each decision with an expected allow or deny where one is given, and store one dated result with the full matrix and every mismatch; it creates, changes and revokes no grant or token, and never shows or stores a token.
+
+## Inputs (the run form)
+
+- `matrixFile` (string, required) — Path to a YAML or JSON file, relative to the repo, holding the matrix: logins (test login ids, checked as user:ID), actions (run, read, write, approve, signal, tag or admin), resources (each a swamp resource such as workflow:@acme/deploy, optionally with a method for method-scoped grants), and an optional list of expectations, each a login, action, resource (and method) with allow or deny.
+
+## Settings (set once per model instance)
+
+- `serverUrl` — The throwaway test serve to check, as ws:// or http:// on this computer (127.0.0.1, ::1 or localhost) with its port. Any other host is refused before anything runs.
+- `adminToken` (secret — vault only) — A token for an admin of that throwaway serve, read with vault.get(...). Used only to ask the serve for each decision; never shown or stored.
+
+## Output
+
+One dated result stored per run. Each cell (login, action, resource and method) with the decision swamp's access check returned (allow or deny), how many grants matched, its expectation if one was given and whether it matched, or the error swamp gave for that cell. Every mismatch listed with its login, action, resource, expected and actual decision. Counts of cells, allows, denies, mismatches and errors, and a verdict: as expected, mismatches found, or checks failed. It names no serve host and holds no token, email, home-folder path or account name.
+
+## Out of scope
+
+- Changing grants or policies on a serve that is not a throwaway test serve
+- Real users' credentials; logins are test logins only
+- Judging whether a policy is right
+
+Anything on this list, or anything beyond the purpose above, needs a new
+spec. Do not add it here, and do not add permissions or secrets the
+settings above do not name.
+
+## Finishing the draft
+
+1. Replace the `run` stub in `extensions/models/access_policy_matrix.ts` with the
+   real behaviour. Keep the argument names: the workflow and the run form
+   depend on them.
+2. Give `ResultSchema.items` the shape of the output above, and add tests for
+   the behaviour to `extensions/models/access_policy_matrix_test.ts`. Leave the
+   generated tests as they are: they stub `run`, so they keep passing. Tests
+   of the behaviour call `run` directly with working settings.
+3. If the tests need permissions (`--allow-read`, `--allow-net`, …), add the
+   same flags to the "Test it" command in `README.md` and to the test commands
+   in `.github/workflows/ci.yml`, and, if the repo has a `Makefile`, to its
+   `test` target.
+4. `deno check` and `deno test` must pass before review.
+
+A web UI is Preact rendered on the server, written with `h()` in `.ts`,
+because the swamp registry rejects `.tsx`. The Factory's viewer works this
+way.
+
+## Builder profile
+
+`spec/factory.json` is this app's builder profile: what the extension is the
+home for, its methods and what each serves, where new code goes, what
+to reuse, its test fixtures and its invariants. Read it before changing the
+app, complete the starter the draft wrote, and keep it true as the app
+changes; readiness checks it. The Factory's
+`docs/contracts/factory-profile.md` says what each field holds.
+
+<!-- END puddleworks-factory app section -->

@@ -1,0 +1,53 @@
+{
+  "apiVersion": "puddleworks.dev/factory-profile/v1",
+  "kind": "FactoryProfile",
+  "extension": "@puddleworks/access-policy-matrix",
+  "home": {
+    "for": "For a throwaway swamp serve on this computer and a matrix of test logins, actions and resources, run swamp's own access check for every cell with the serve's admin token, compare each decision with an expected allow or deny where one is given, and store one dated result with the full matrix and every mismatch; it creates, changes and revokes no grant or token, and never shows or stores a token.",
+    "never": [
+      "Never changing grants or policies on a serve that is not a throwaway test serve",
+      "Never real users' credentials; logins are test logins only",
+      "Never judging whether a policy is right"
+    ]
+  },
+  "methods": [
+    {
+      "name": "run",
+      "model": "extensions/models/access_policy_matrix.ts",
+      "workflow": "workflows/workflow-access-policy-matrix.yaml",
+      "readOnly": false,
+      "serves": [
+        "126b5219-6068-4ccf-b54f-591dfa7f57f4"
+      ]
+    }
+  ],
+  "newMethods": {
+    "model": "extensions/models/access_policy_matrix.ts",
+    "workflow": "workflows/",
+    "tests": "extensions/models/access_policy_matrix_test.ts"
+  },
+  "reuse": [],
+  "fixtures": [],
+  "invariants": [
+    {
+      "id": "INV1",
+      "text": "Never changing grants or policies on a serve that is not a throwaway test serve"
+    },
+    {
+      "id": "INV2",
+      "text": "Never real users' credentials; logins are test logins only"
+    },
+    {
+      "id": "INV3",
+      "text": "Never judging whether a policy is right"
+    },
+    {
+      "id": "INV4",
+      "text": "adminToken is a secret: it is never logged, recorded or written to a resource"
+    },
+    {
+      "id": "INV5",
+      "text": "Existing methods, inputs, settings and workflows keep their names and behaviour"
+    }
+  ]
+}

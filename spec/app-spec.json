@@ -1,0 +1,45 @@
+{
+  "apiVersion": "puddleworks.dev/app-spec/v1",
+  "kind": "AppSpec",
+  "name": "access-policy-matrix",
+  "title": "Check swamp access across subjects and resources",
+  "specification": {
+    "purpose": "For a throwaway swamp serve on this computer and a matrix of test logins, actions and resources, run swamp's own access check for every cell with the serve's admin token, compare each decision with an expected allow or deny where one is given, and store one dated result with the full matrix and every mismatch; it creates, changes and revokes no grant or token, and never shows or stores a token.",
+    "inputs": [
+      {
+        "name": "matrixFile",
+        "type": "string",
+        "required": true,
+        "description": "Path to a YAML or JSON file, relative to the repo, holding the matrix: logins (test login ids, checked as user:ID), actions (run, read, write, approve, signal, tag or admin), resources (each a swamp resource such as workflow:@acme/deploy, optionally with a method for method-scoped grants), and an optional list of expectations, each a login, action, resource (and method) with allow or deny."
+      }
+    ],
+    "output": "One dated result stored per run. Each cell (login, action, resource and method) with the decision swamp's access check returned (allow or deny), how many grants matched, its expectation if one was given and whether it matched, or the error swamp gave for that cell. Every mismatch listed with its login, action, resource, expected and actual decision. Counts of cells, allows, denies, mismatches and errors, and a verdict: as expected, mismatches found, or checks failed. It names no serve host and holds no token, email, home-folder path or account name.",
+    "outOfScope": [
+      "Changing grants or policies on a serve that is not a throwaway test serve",
+      "Real users' credentials; logins are test logins only",
+      "Judging whether a policy is right"
+    ],
+    "settings": [
+      {
+        "name": "serverUrl",
+        "sensitive": false,
+        "description": "The throwaway test serve to check, as ws:// or http:// on this computer (127.0.0.1, ::1 or localhost) with its port. Any other host is refused before anything runs."
+      },
+      {
+        "name": "adminToken",
+        "sensitive": true,
+        "description": "A token for an admin of that throwaway serve, read with vault.get(...). Used only to ask the serve for each decision; never shown or stored."
+      }
+    ],
+    "recordedBy": "Owner",
+    "recordedAt": "2026-12-29T14:22:02.200Z"
+  },
+  "delivery": {
+    "method": "packaged_script"
+  },
+  "source": {
+    "url": "http://127.0.0.1:3002/requests/126b5219-6068-4ccf-b54f-591dfa7f57f4",
+    "version": 1,
+    "specHash": "447368842fa16db8d9c02e5770ba3579645a85194342b3a5acf06fb53e01b6fe"
+  }
+}

@@ -1,0 +1,18 @@
+{
+  "apiVersion": "puddleworks.dev/app-definition/v1",
+  "kind": "AppDefinition",
+  "extension": "@puddleworks/access-policy-matrix",
+  "workflow": "@puddleworks/access-policy-matrix",
+  "settings": [
+    {
+      "name": "serverUrl",
+      "description": "The throwaway test serve to check, as ws:// or http:// on this computer (127.0.0.1, ::1 or localhost) with its port. Any other host is refused before anything runs.",
+      "sensitive": false
+    },
+    {
+      "name": "adminToken",
+      "description": "A token for an admin of that throwaway serve, read with vault.get(...). Used only to ask the serve for each decision; never shown or stored.",
+      "sensitive": true
+    }
+  ]
+}

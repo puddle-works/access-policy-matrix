@@ -1,0 +1,35 @@
+id: d39c2740-c7b8-4fbb-9b3a-4d9583419ba8
+name: "@puddleworks/access-policy-matrix"
+description: "For a throwaway swamp serve on this computer and a matrix of test logins, actions and resources, run swamp's own access check for every cell with the serve's admin token, compare each decision with an expected allow or deny where one is given, and store one dated result with the full matrix and every mismatch; it creates, changes and revokes no grant or token, and never shows or stores a token."
+version: 1
+tags:
+  puddle: "true"
+  maxReruns: "5"
+  maxWallClock: "30m"
+
+inputs:
+  type: object
+  properties:
+    matrixFile:
+      type: string
+      description: "Path to a YAML or JSON file, relative to the repo, holding the matrix: logins (test login ids, checked as user:ID), actions (run, read, write, approve, signal, tag or admin), resources (each a swamp resource such as workflow:@acme/deploy, optionally with a method for method-scoped grants), and an optional list of expectations, each a login, action, resource (and method) with allow or deny."
+  required:
+    - matrixFile
+
+jobs:
+  - name: main
+    description: "Run access-policy-matrix once with the user's inputs."
+    dependsOn: []
+    weight: 0
+    steps:
+      - name: run
+        description: "One dated result stored per run. Each cell (login, action, resource and method) with the decision swamp's access check returned (allow or deny), how many grants matched, its expectation if one was given and whether it matched, or the error swamp gave for that cell. Every mismatch listed with its login, action, resource, expected and actual decision. Counts of cells, allows, denies, mismatches and errors, and a verdict: as expected, mismatches found, or checks failed. It names no serve host and holds no token, email, home-folder path or account name."
+        dependsOn: []
+        weight: 0
+        allowFailure: false
+        task:
+          type: model_method
+          modelIdOrName: access-policy-matrix-model
+          methodName: run
+          inputs:
+            matrixFile: ${{ inputs.matrixFile }}
