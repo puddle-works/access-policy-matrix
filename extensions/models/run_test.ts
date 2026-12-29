@@ -358,6 +358,26 @@ Deno.test("AC3: a matrix file holding the token or its secret is refused before 
   }
 });
 
+Deno.test("AC3: a matrix file holding the token in a YAML escape is refused by run, before any check", async () => {
+  const serve = fixtureServe();
+  const escaped = "\\x74" + TOKEN.slice(1);
+  const t = await setUp(
+    `logins: [alice]\nactions: [read]\nresources: ["workflow:${escaped}"]\n`,
+    serve,
+  );
+  try {
+    const e = await assertRejects(() =>
+      run({ matrixFile: "matrix.yaml" }, SETTINGS)
+    );
+    assertEquals(String(e).includes("admin token"), true);
+    assertEquals(String(e).includes(SECRET), false);
+    assertEquals(serve.calls.length, 0);
+    assertEquals(t.temps.length, 0);
+  } finally {
+    t.restore();
+  }
+});
+
 Deno.test("a serve that is not on this computer is refused before anything runs", async () => {
   for (
     const url of [

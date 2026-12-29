@@ -153,11 +153,6 @@ export function parseMatrix(text: string, token?: string): Matrix {
       "The matrix file must hold logins, actions and resources.",
     );
   }
-  if (token && holdsToken(JSON.stringify(raw), token)) {
-    throw new MatrixError(
-      "The matrix file contains the admin token; take it out.",
-    );
-  }
   const parsed = MatrixFile.safeParse(raw);
   if (!parsed.success) {
     const issue = parsed.error.issues[0];
@@ -168,6 +163,13 @@ export function parseMatrix(text: string, token?: string): Matrix {
     );
   }
   const m = parsed.data;
+  // Only after the schema has passed: its output holds nothing but strings in
+  // known places, so it has no alias loop and is no bigger than the matrix.
+  if (token && holdsToken(JSON.stringify(m), token)) {
+    throw new MatrixError(
+      "The matrix file contains the admin token; take it out.",
+    );
+  }
   const resources = m.resources.map((r) => ({
     on: r.on,
     method: r.method ?? null,
@@ -238,6 +240,8 @@ function describe(issue: z.core.$ZodIssue): string {
     case "invalid_type":
       return issue.expected === "array"
         ? "must be a list"
+        : issue.expected === "object" && issue.path[0] === "expect"
+        ? "must be an object with login, action, resource and effect"
         : issue.expected === "object"
         ? "must be a resource or an object"
         : issue.expected === "string"

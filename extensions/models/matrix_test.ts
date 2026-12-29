@@ -247,6 +247,55 @@ Deno.test("a matrix holding the token in a YAML escape is refused once read", ()
   );
 });
 
+Deno.test("a matrix with a self-referencing alias is refused plainly, without echoing a key", () => {
+  const token = "t-admin." + "made-up-".repeat(8);
+  for (
+    const text of [
+      "logins: [alice]\nactions: [read]\nresources: [workflow:x]\nextra: &e {someone@example.com: *e}\n",
+      "logins: [alice]\nactions: [read]\nresources: &r [workflow:x, *r]\n",
+    ]
+  ) {
+    const e = assertThrows(() => parseMatrix(text, token), MatrixError);
+    assertEquals(e.message.startsWith("The matrix file"), true, e.message);
+    assertEquals(/someone|circular|circle/.test(e.message), false, e.message);
+  }
+});
+
+Deno.test("a matrix of nested aliases is refused at once", () => {
+  const token = "t-admin." + "made-up-".repeat(8);
+  const lines = ["a0: &a0 [x, x, x, x, x, x, x, x, x, x]"];
+  for (let i = 1; i < 12; i++) {
+    lines.push(`a${i}: &a${i} [${Array(10).fill(`*a${i - 1}`).join(", ")}]`);
+  }
+  for (
+    const tail of [
+      "logins: [alice]\nactions: [read]\nresources: [workflow:x]\n",
+      "logins: [*a11]\nactions: [read]\nresources: [workflow:x]\n",
+    ]
+  ) {
+    const text = tail.startsWith("logins: [*")
+      ? lines.join("\n").replace(/^a(\d+):/gm, "x$1:") + "\n" + tail
+      : lines.join("\n") + "\n" + tail;
+    const started = performance.now();
+    assertThrows(() => parseMatrix(text, token), MatrixError);
+    assertEquals(performance.now() - started < 1000, true);
+  }
+});
+
+Deno.test("an expectation that is not an object is named as one", () => {
+  const e = assertThrows(
+    () =>
+      parseMatrix(
+        "logins: [alice]\nactions: [read]\nresources: [workflow:x]\nexpect: [5]\n",
+      ),
+    MatrixError,
+  );
+  assertEquals(
+    e.message,
+    "The matrix file's expect[0] must be an object with login, action, resource and effect.",
+  );
+});
+
 Deno.test("a pattern holding an email or a home path is refused, without echoing it", () => {
   for (
     const r of [
