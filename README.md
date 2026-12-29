@@ -148,7 +148,8 @@ swamp-club sign-in settings when they are set (`SWAMP_CONFIG_DIR`,
 `SWAMP_SIGNIN_TOKEN`, `SWAMP_CLUB_URL`) and telemetry off; any other setting,
 such as a serve token or serve address in your environment, is not passed on.
 
-Why it works this way: `docs/adr/`.
+Why it works this way: the decision records in `docs/adr/`, in the
+repository (they are not in the package).
 
 ## For the builder
 

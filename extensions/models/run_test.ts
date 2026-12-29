@@ -431,6 +431,35 @@ Deno.test("a bad matrix path or file is refused before anything runs", async () 
   }
 });
 
+Deno.test({
+  name: "a matrix file that can't be read is refused plainly, without its path",
+  ignore: Deno.build.os === "windows",
+  fn: async () => {
+    const serve = fixtureServe();
+    const t = await setUp(MATRIX_2X2X2, serve);
+    await Deno.chmod(`${t.repo}/matrix.yaml`, 0o000);
+    try {
+      // Root reads any file: then there is nothing to refuse.
+      if (
+        await Deno.readTextFile(`${t.repo}/matrix.yaml`).then(
+          () => true,
+          () => false,
+        )
+      ) return;
+      const e = await assertRejects(() =>
+        run({ matrixFile: "matrix.yaml" }, SETTINGS)
+      );
+      assertEquals((e as Error).message, "matrixFile can't be read.");
+      assertEquals(String(e).includes(t.repo), false);
+      assertEquals(serve.calls.length, 0);
+      assertEquals(t.temps.length, 0);
+    } finally {
+      await Deno.chmod(`${t.repo}/matrix.yaml`, 0o600);
+      t.restore();
+    }
+  },
+});
+
 Deno.test("a matrix file reached through a symlink out of the repo is refused", async () => {
   const outside = await Deno.makeTempDir({ prefix: "apm-out-" });
   await Deno.writeTextFile(`${outside}/m.yaml`, MATRIX_2X2X2);

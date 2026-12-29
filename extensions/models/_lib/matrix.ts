@@ -80,19 +80,26 @@ const loginId = z.string().transform((s) => s.replace(/^user:/, "")).refine(
   (s) => LOGIN.test(s),
   "must be a test login's id: letters, digits, dots, hyphens and underscores, starting with a letter or digit",
 );
-const resourceText = z.string()
-  .refine(
-    (s) => RESOURCE.test(s),
-    "must be a swamp resource, KIND:PATTERN, such as workflow:@acme/deploy",
-  )
-  .refine(
-    (s) => !EMAIL.test(s),
-    "holds what looks like an email address; use a made-up name",
-  )
-  .refine((s) => !HOME_PATH.test(s), "holds a home folder path");
-const methodName = z.string().refine(
-  (s) => METHOD.test(s),
-  "must be a method name: letters, digits, dots, hyphens and underscores, starting with a letter or digit",
+/** The longest resource or method a matrix may name. */
+export const MAX_NAME = 500;
+
+const resourceText = z.string().max(MAX_NAME).pipe(
+  z.string()
+    .refine(
+      (s) => RESOURCE.test(s),
+      "must be a swamp resource, KIND:PATTERN, such as workflow:@acme/deploy",
+    )
+    .refine(
+      (s) => !EMAIL.test(s),
+      "holds what looks like an email address; use a made-up name",
+    )
+    .refine((s) => !HOME_PATH.test(s), "holds a home folder path"),
+);
+const methodName = z.string().max(MAX_NAME).pipe(
+  z.string().refine(
+    (s) => METHOD.test(s),
+    "must be a method name: letters, digits, dots, hyphens and underscores, starting with a letter or digit",
+  ),
 );
 
 const ResourceEntry = z.preprocess(
@@ -112,7 +119,8 @@ const MatrixFile = z.strictObject({
   logins: z.array(loginId).min(1).max(50),
   actions: z.array(z.enum(ACTIONS)).min(1).max(ACTIONS.length),
   resources: z.array(ResourceEntry).min(1).max(50),
-  expect: z.array(Expectation).optional(),
+  // More expectations than cells must repeat one or name no cell.
+  expect: z.array(Expectation).max(MAX_CELLS).optional(),
 });
 
 /** Where an issue is, as `resources[1].on`. */
@@ -120,6 +128,16 @@ function where(path: PropertyKey[]): string {
   let out = "";
   for (const p of path) {
     out += typeof p === "number" ? `[${p}]` : (out ? "." : "") + String(p);
+  }
+  return out;
+}
+
+/** Every distinct string in a value that has passed the schema. */
+function strings(v: unknown, out = new Set<string>()): Set<string> {
+  if (typeof v === "string") out.add(v);
+  else if (Array.isArray(v)) { for (const x of v) strings(x, out); }
+  else if (v && typeof v === "object") {
+    for (const x of Object.values(v)) strings(x, out);
   }
   return out;
 }
@@ -163,9 +181,10 @@ export function parseMatrix(text: string, token?: string): Matrix {
     );
   }
   const m = parsed.data;
-  // Only after the schema has passed: its output holds nothing but strings in
-  // known places, so it has no alias loop and is no bigger than the matrix.
-  if (token && holdsToken(JSON.stringify(m), token)) {
+  // Only after the schema has passed: its output holds nothing but short
+  // strings in known places, so it has no alias loop. Each string is searched
+  // once, however often an alias repeats it.
+  if (token && [...strings(m)].some((t) => holdsToken(t, token))) {
     throw new MatrixError(
       "The matrix file contains the admin token; take it out.",
     );
@@ -250,7 +269,7 @@ function describe(issue: z.core.$ZodIssue): string {
     case "too_small":
       return "has too few entries";
     case "too_big":
-      return "has too many entries";
+      return issue.origin === "string" ? "is too long" : "has too many entries";
     case "unrecognized_keys":
       return "has a key it doesn't take";
     default:

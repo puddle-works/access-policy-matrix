@@ -282,6 +282,45 @@ Deno.test("a matrix of nested aliases is refused at once", () => {
   }
 });
 
+Deno.test("many expectations aliasing one long resource are refused at once, plainly", () => {
+  const token = "t-admin." + "made-up-".repeat(8);
+  const long = "workflow:" + "x".repeat(300_000);
+  const text =
+    `logins: [alice]\nactions: [read]\nresources: [&r "${long}"]\nexpect:\n` +
+    "  - &e {login: alice, action: read, resource: *r, effect: allow}\n" +
+    "  - *e\n".repeat(8000);
+  const started = performance.now();
+  const e = assertThrows(() => parseMatrix(text, token), MatrixError);
+  assertEquals(performance.now() - started < 1000, true);
+  assertEquals(
+    /^The matrix file's [a-z]+\[\d+\](\.[a-z]+)? [a-z]/.test(e.message),
+    true,
+    e.message,
+  );
+  assertEquals(e.message.includes("xxxx"), false);
+});
+
+Deno.test("a resource or method over 500 characters is refused as too long", () => {
+  const long = "workflow:" + "x".repeat(500);
+  for (
+    const [text, at] of [
+      [
+        `logins: [alice]\nactions: [read]\nresources: ["${long}"]\n`,
+        "resources[0].on",
+      ],
+      [
+        `logins: [alice]\nactions: [read]\nresources: [{on: "workflow:x", method: "${
+          "m".repeat(501)
+        }"}]\n`,
+        "resources[0].method",
+      ],
+    ]
+  ) {
+    const e = assertThrows(() => parseMatrix(text), MatrixError);
+    assertEquals(e.message, `The matrix file's ${at} is too long.`);
+  }
+});
+
 Deno.test("an expectation that is not an object is named as one", () => {
   const e = assertThrows(
     () =>

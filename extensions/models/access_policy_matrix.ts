@@ -173,12 +173,23 @@ async function readMatrixFile(path: string, token: string): Promise<string> {
   if (!real.startsWith(realRepo + sep)) {
     throw new MatrixError("matrixFile must stay inside the repo.");
   }
-  const info = await Deno.stat(real);
+  // Deno's own errors name the full path, so none of them is let through.
+  let info: Deno.FileInfo;
+  try {
+    info = await Deno.stat(real);
+  } catch {
+    throw new MatrixError("matrixFile can't be read.");
+  }
   if (!info.isFile) throw new MatrixError("matrixFile is not a file.");
   if (info.size > MAX_FILE_BYTES) {
     throw new MatrixError("matrixFile is over 1 MB.");
   }
-  const text = await Deno.readTextFile(real);
+  let text: string;
+  try {
+    text = await Deno.readTextFile(real);
+  } catch {
+    throw new MatrixError("matrixFile can't be read.");
+  }
   if (holdsToken(text, token)) {
     throw new MatrixError(
       "The matrix file contains the admin token; take it out.",
