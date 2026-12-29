@@ -15,7 +15,7 @@
       "name": "run",
       "model": "extensions/models/access_policy_matrix.ts",
       "workflow": "workflows/workflow-access-policy-matrix.yaml",
-      "readOnly": false,
+      "readOnly": true,
       "serves": [
         "126b5219-6068-4ccf-b54f-591dfa7f57f4"
       ]
@@ -24,30 +24,56 @@
   "newMethods": {
     "model": "extensions/models/access_policy_matrix.ts",
     "workflow": "workflows/",
-    "tests": "extensions/models/access_policy_matrix_test.ts"
+    "tests": "extensions/models/"
   },
-  "reuse": [],
-  "fixtures": [],
+  "reuse": [
+    {
+      "path": "extensions/models/_lib/matrix.ts",
+      "what": "Reads and checks the matrix file (logins, actions, resources, expectations), refusing emails, home paths and values that start with -; makes the cells"
+    },
+    {
+      "path": "extensions/models/_lib/serve.ts",
+      "what": "The loopback-only serverUrl check, the environment swamp gets, the access check arguments, the real runner with its time limit, and the fixed error kinds and which stop a run"
+    },
+    {
+      "path": "extensions/models/_lib/result.ts",
+      "what": "Outcomes against expectations, mismatches, counts, verdict and summary; the token scrub"
+    }
+  ],
+  "fixtures": [
+    {
+      "path": "extensions/models/testdata/fixture_serve.ts",
+      "what": "A fake swamp answering access check from a policy table, with swamp's real reply shapes for allow, deny and each error, recording each call"
+    }
+  ],
   "invariants": [
     {
       "id": "INV1",
-      "text": "Never changing grants or policies on a serve that is not a throwaway test serve"
+      "text": "Never changing grants or policies on a serve that is not a throwaway test serve: run starts only swamp access check, and only for a ws or http serve on 127.0.0.1, ::1 or localhost (serve_test.ts: only a ws or http serve on this computer is accepted; any other serve is refused; run_test.ts: a serve that is not on this computer is refused before anything runs; a check's arguments are exactly swamp access check's)"
     },
     {
       "id": "INV2",
-      "text": "Never real users' credentials; logins are test logins only"
+      "text": "Never real users' credentials; logins are test logins only: a login is a plain id checked as user:ID, and an email is refused (matrix_test.ts: bad matrices are refused with a plain message)"
     },
     {
       "id": "INV3",
-      "text": "Never judging whether a policy is right"
+      "text": "Never judging whether a policy is right: the result holds decisions, expectations and mismatches only (run_test.ts: AC2)"
     },
     {
       "id": "INV4",
-      "text": "adminToken is a secret: it is never logged, recorded or written to a resource"
+      "text": "adminToken is a secret: it is never logged, recorded or written to a resource, never in swamp's arguments or environment, only in a 0600 file of a temporary folder removed after the run, and a matrix holding it is refused (run_test.ts: the AC3 tests)"
     },
     {
       "id": "INV5",
-      "text": "Existing methods, inputs, settings and workflows keep their names and behaviour"
+      "text": "Existing methods, inputs, settings and workflows keep their names and behaviour (access_policy_matrix_test.ts; workflows_test.ts)"
+    },
+    {
+      "id": "INV6",
+      "text": "swamp's own text is never kept: only decisions, grant counts and fixed reasons (run_test.ts: an error that makes every later check fail stops the run after the first cell; serve_test.ts: each way a check fails gets its fixed kind)"
+    },
+    {
+      "id": "INV7",
+      "text": "swamp gets only PATH, HOME, TMPDIR, its own sign-in variables when set and SWAMP_NO_TELEMETRY=1 (serve_test.ts: swamp gets only the path, home, temp folder and its own sign-in; run_test.ts: swamp runs in the temporary folder with only ...)"
     }
   ]
 }
