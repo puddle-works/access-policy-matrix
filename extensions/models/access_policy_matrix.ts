@@ -193,7 +193,10 @@ async function checkAll(args: RunArgs, settings: GlobalArgs): Promise<Item[]> {
     throw new Error("adminToken must be one line, and not empty.");
   }
   const serverUrl = checkServerUrl(settings.serverUrl);
-  const matrix = parseMatrix(await readMatrixFile(args.matrixFile, token));
+  const matrix = parseMatrix(
+    await readMatrixFile(args.matrixFile, token),
+    token,
+  );
   const env = childEnv(io.env());
   const dir = await io.makeTempDir();
   try {

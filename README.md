@@ -104,7 +104,8 @@ swamp workflow run @puddleworks/access-policy-matrix --input matrixFile=matrices
 Then read the result:
 
 ```bash
-swamp data get access-policy-matrix-model result --json | jq '.content | {verdict, summary, mismatches}'
+swamp data query 'behavior("access-policy-matrix-model") && name == "result"' \
+  --select content --json | jq '.results[0] | {verdict, summary, mismatches}'
 ```
 
 ## What you get

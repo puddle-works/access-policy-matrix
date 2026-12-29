@@ -182,6 +182,71 @@ Deno.test("bad matrices are refused with a plain message", () => {
   }
 });
 
+Deno.test("refusals read as plain sentences", () => {
+  const msg = (text: string) =>
+    assertThrows(() => parseMatrix(text), MatrixError).message;
+  assertEquals(
+    msg(
+      "logins: [alice]\nactions: [read]\nresources: [workflow:x]\nexpects: []\n",
+    ),
+    "The matrix file has a key it doesn't take.",
+  );
+  assertEquals(
+    msg("logins: [alice]\nactions: [read]\nresources: [5]\n"),
+    "The matrix file's resources[0] must be a resource or an object.",
+  );
+  assertEquals(
+    msg("logins: alice\nactions: [read]\nresources: [workflow:x]\n"),
+    "The matrix file's logins must be a list.",
+  );
+  assertEquals(
+    msg("logins: [alice]\nactions: [read]\n"),
+    "The matrix file's resources must be a list.",
+  );
+  assertEquals(
+    msg("logins: [7]\nactions: [read]\nresources: [workflow:x]\n"),
+    "The matrix file's logins[0] must be text.",
+  );
+  assertEquals(
+    msg("logins: [alice]\nactions: [fly]\nresources: [workflow:x]\n"),
+    "The matrix file's actions[0] is not one of the values allowed here.",
+  );
+  for (
+    const text of [
+      "logins: [alice]\nactions: [read]\nresources: [workflow:x]\ngrants: []\n",
+      "logins: []\nactions: [read]\nresources: [workflow:x]\n",
+      "logins: [-x]\nactions: [read]\nresources: [workflow:x]\n",
+      "logins: [alice]\nactions: [read]\nresources: [{on: 'workflow:x', when: y}]\n",
+    ]
+  ) {
+    const m = msg(text);
+    assertEquals(
+      /^The matrix file('s [a-z]+(\[\d+\])?(\.[a-z]+)?)? [a-z]/.test(m),
+      true,
+      m,
+    );
+    assertEquals(m.endsWith("."), true, m);
+    assertEquals(/ a (object|array|string)|file's the/.test(m), false, m);
+  }
+});
+
+Deno.test("a matrix holding the token in a YAML escape is refused once read", () => {
+  const token = "t-admin." + "made-up-".repeat(8);
+  const escaped = "\\x74" + token.slice(1);
+  const e = assertThrows(
+    () =>
+      parseMatrix(
+        `logins: [alice]\nactions: [read]\nresources: ["workflow:${escaped}"]\n`,
+        token,
+      ),
+    MatrixError,
+  );
+  assertEquals(
+    e.message,
+    "The matrix file contains the admin token; take it out.",
+  );
+});
+
 Deno.test("a pattern holding an email or a home path is refused, without echoing it", () => {
   for (
     const r of [

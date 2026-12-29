@@ -20,7 +20,8 @@ variables.
   the run ends, however it ends.
 - A matrix file, or a `matrixFile` path, that holds the token or its secret
   (the part after its first dot) is refused before any check, so it can't
-  reach swamp's arguments.
+  reach swamp's arguments. The file is searched both as written and as read,
+  so a YAML escape doesn't hide the token.
 - Every string stored, logged or thrown is cleaned of the token and its
   secret, each when 8 characters or more.
 - swamp runs in that temporary folder with a cleared environment: `PATH`,

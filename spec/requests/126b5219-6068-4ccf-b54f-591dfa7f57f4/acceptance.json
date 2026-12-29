@@ -1,0 +1,27 @@
+{
+  "criteria": [
+    {
+      "id": "AC1",
+      "tests": [
+        "AC1: every cell of a 2x2x2 matrix is stored with what swamp's check returns for it",
+        "AC1: the run method stores one dated result with counts and a verdict",
+        "AC1 (real serve): each stored decision matches what swamp's access check returns for it"
+      ]
+    },
+    {
+      "id": "AC2",
+      "tests": [
+        "AC2: a cell whose decision differs from its expectation is a mismatch with its login, action and resource"
+      ]
+    },
+    {
+      "id": "AC3",
+      "tests": [
+        "AC3: no token value appears in the output, the stored result, the logs or what swamp is given",
+        "AC3: the token is written only to a 0600 file in a 0700 folder, read by swamp while it runs",
+        "AC3: the token file is removed after a run that throws and one that is stopped",
+        "AC3: a matrix file holding the token or its secret is refused before any check, without echoing it"
+      ]
+    }
+  ]
+}

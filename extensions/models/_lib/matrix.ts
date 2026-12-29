@@ -13,6 +13,7 @@
  */
 import { parse as parseYaml } from "jsr:@std/yaml@1.0.10";
 import { z } from "npm:zod@4";
+import { holdsToken } from "./result.ts";
 
 /** The actions swamp's access check knows. */
 export const ACTIONS = [
@@ -120,7 +121,7 @@ function where(path: PropertyKey[]): string {
   for (const p of path) {
     out += typeof p === "number" ? `[${p}]` : (out ? "." : "") + String(p);
   }
-  return out || "the matrix";
+  return out;
 }
 
 function firstDuplicate(keys: string[]): number {
@@ -134,9 +135,11 @@ function firstDuplicate(keys: string[]): number {
 
 /**
  * Reads the matrix file's text (YAML or JSON) into cells and expectations.
- * Throws a MatrixError naming the first problem by field and position.
+ * Throws a MatrixError naming the first problem by field and position. With
+ * `token`, a matrix that holds it once read (a YAML escape included) is
+ * refused too.
  */
-export function parseMatrix(text: string): Matrix {
+export function parseMatrix(text: string, token?: string): Matrix {
   let raw: unknown;
   try {
     raw = parseYaml(text);
@@ -150,11 +153,19 @@ export function parseMatrix(text: string): Matrix {
       "The matrix file must hold logins, actions and resources.",
     );
   }
+  if (token && holdsToken(JSON.stringify(raw), token)) {
+    throw new MatrixError(
+      "The matrix file contains the admin token; take it out.",
+    );
+  }
   const parsed = MatrixFile.safeParse(raw);
   if (!parsed.success) {
     const issue = parsed.error.issues[0];
     const msg = issue.code === "custom" ? issue.message : describe(issue);
-    throw new MatrixError(`The matrix file's ${where(issue.path)} ${msg}.`);
+    const at = where(issue.path);
+    throw new MatrixError(
+      at ? `The matrix file's ${at} ${msg}.` : `The matrix file ${msg}.`,
+    );
   }
   const m = parsed.data;
   const resources = m.resources.map((r) => ({
@@ -225,15 +236,19 @@ function describe(issue: z.core.$ZodIssue): string {
     case "invalid_value":
       return "is not one of the values allowed here";
     case "invalid_type":
-      return `must be ${
-        issue.expected === "array" ? "a list" : `a ${issue.expected}`
-      }`;
+      return issue.expected === "array"
+        ? "must be a list"
+        : issue.expected === "object"
+        ? "must be a resource or an object"
+        : issue.expected === "string"
+        ? "must be text"
+        : "is not of the right kind";
     case "too_small":
       return "has too few entries";
     case "too_big":
       return "has too many entries";
     case "unrecognized_keys":
-      return "has a key the matrix file doesn't take";
+      return "has a key it doesn't take";
     default:
       return "is not valid";
   }
