@@ -141,6 +141,7 @@ export const realSwamp: RunSwamp = async (args, { cwd, env, timeoutMs }) => {
   const stop = new AbortController();
   const timer = setTimeout(() => stop.abort(), timeoutMs);
   try {
+    // swamp-quality-ignore deno-command: each cell is checked through swamp itself, `swamp access check`; arguments are a list, never a shell line, and the environment is cleared
     const out = await new Deno.Command("swamp", {
       args,
       cwd,
